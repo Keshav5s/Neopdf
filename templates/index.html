@@ -84,7 +84,7 @@ g.ondragstart=e=>dk=+e.target.closest('.pg').dataset.k;g.ondragover=e=>e.prevent
 g.ondrop=e=>{const t=e.target.closest('.pg');if(!t||dk==null)return;plan.splice(+t.dataset.k,0,plan.splice(dk,1)[0]);dk=null;drawPlan()};
 $('#go').onclick=async()=>{
  const fd=new FormData();
- if(T.acc){if(files.reduce((s,f)=>s+f.size,0)>4.4e6)return toast('Upload limit on Vercel is about 4.4 MB per request. Try compressing first or a smaller file.');
+ if(T.acc){if(files.reduce((s,f)=>s+f.size,0)>500e6)return toast('File is too large. Max total size is 500 MB.');
   T.multi?files.forEach(f=>fd.append('files',f)):fd.append('file',files[0])}
  $$(`[data-for~="${T.id}"] [name]`).forEach(e=>{if(e.type=='checkbox'||e.type=='radio'){if(e.checked)fd.append(e.name,e.value)}else fd.append(e.name,e.value)});
  if(T.id=='studio')fd.append('plan',JSON.stringify(plan.map(p=>({i:p.i,r:p.r}))));
