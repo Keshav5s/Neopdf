@@ -2,7 +2,7 @@ import base64, html, io, json, os, re, sqlite3, tempfile, time, traceback, zipfi
 import pymupdf
 from PIL import Image, ImageOps
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -75,12 +75,12 @@ def pages(spec, n):
     return out
 
 @app.get("/", response_class=HTMLResponse)
-def landing(request: Request):
-    return tpl.TemplateResponse(request, "landing.html", {"tools": TOOLS})
-
-@app.get("/app", response_class=HTMLResponse)
-def tool_app(request: Request):
+def home(request: Request):
     return tpl.TemplateResponse(request, "index.html", {"tools": TOOLS})
+
+@app.get("/app")
+def old_app_link():
+    return RedirectResponse("/", status_code=301)
 
 @app.api_route("/health", methods=["GET", "HEAD"])
 def health():
