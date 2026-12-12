@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Neopdf - Free and Fast PDF tools</title>
+<title>Neopdf - Online PDF Tools</title>
+<meta name="description" content="Create, merge, split, compress and edit PDFs online with Neopdf.">
+<link rel="canonical" href="https://neopdf-7vgc.onrender.com/">
 <style>
 :root{--bg:#fff;--card:#fff;--soft:#f5f5f5;--line:#0a0a0a;--tx:#0a0a0a;--mut:#666;--a:#e10600;--b:#0a0a0a}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -33,8 +35,8 @@ textarea{width:100%}input[name=spec],input[name=words],input[name=wm]{flex:1;min
 .pg span{position:absolute;bottom:4px;right:4px;display:flex;gap:3px}.pg button{background:#fff;border:1.5px solid var(--line);color:var(--tx);border-radius:6px;cursor:pointer}
 footer{margin-top:30px;color:var(--mut);font-size:13px;text-align:center}
 </style></head><body><main>
-<h1><span>Neo</span>pdf</h1>
-<p class="sub">Eight PDF tools. Create,Merge,Split,Compress and More Advance Edit Options For Pdf Customisation. Chain tools without re-uploading.</p>
+<a href="/" style="text-decoration:none;color:inherit"><h1><span>Neo</span>pdf</h1></a>
+<p class="sub">Eight PDF tools. Files are processed in memory and never saved. Chain tools without re-uploading.</p>
 <section class="grid3">{% for t in tools %}<button class="card" onclick="pick('{{ t.id }}')"><i>{{ t.icon }}</i><b>{{ t.name }}</b><span>{{ t.d }}</span></button>{% endfor %}</section>
 
 <section id="panel" hidden>
@@ -95,6 +97,20 @@ $('#go').onclick=async()=>{
  toast('');$('#go').disabled=true;$('#go').textContent='Working...';
  try{const r=await fetch('/api/'+T.id,{method:'POST',body:fd});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(j.detail||(r.status==413?'File too large for the server limit':'Something went wrong ('+r.status+')'))}
+  const b=await r.blob(),name=/filename="(.+?)"/.exec(r.headers.get('content-disposition'))[1];
+  show(b,name,+r.headers.get('x-in'),+r.headers.get('x-out'),r.headers.get('x-hits'))}catch(e){toast(e.message)}
+ $('#go').textContent='Run';$('#go').disabled=false;stats()};
+function show(b,name,a,o,h){const url=URL.createObjectURL(b),pdf=name.endsWith('.pdf');last=new File([b],name,{type:b.type});
+ $('#res').hidden=false;$('#rinfo').innerHTML=`<b>${name}</b><br>${fmt(a)} → ${fmt(o)}${a>o?` · <em>saved ${Math.round(100-o/a*100)}%</em>`:''}${h!=null?` · ${h} items hidden`:''}`;
+ $('#dl').href=url;$('#dl').download=name;$('#pv').hidden=!pdf;$('#pv').href=url;
+ $('#next').innerHTML=pdf?'Continue with: '+TOOLS.filter(t=>t.acc=='.pdf'&&t.id!=T.id).map(t=>`<button class="chip" onclick="chain('${t.id}')">${t.icon} ${t.name}</button>`).join(''):'';
+ $('#res').scrollIntoView({behavior:'smooth'})}
+function chain(id){const f=last;pick(id);add([f])}
+async function stats(){try{const s=await(await fetch('/api/stats')).json();$('#stats').textContent=`${s.runs} jobs done · ${fmt(s.in)} in → ${fmt(s.out)} out`}catch(e){}}
+stats();
+{const h=location.hash.slice(1);if(TOOLS.some(t=>t.id==h))pick(h)}
+</script></body></html>
+File too large for the server limit':'Something went wrong ('+r.status+')'))}
   const b=await r.blob(),name=/filename="(.+?)"/.exec(r.headers.get('content-disposition'))[1];
   show(b,name,+r.headers.get('x-in'),+r.headers.get('x-out'),r.headers.get('x-hits'))}catch(e){toast(e.message)}
  $('#go').textContent='Run';$('#go').disabled=false;stats()};
