@@ -1,15 +1,19 @@
-import base64, html, io, json, os, re, sqlite3, time, zipfile
+import base64, html, io, json, os, re, sqlite3, tempfile, time, traceback, zipfile
 import pymupdf
 from PIL import Image, ImageOps
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.templating import Jinja2Templates
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-# Vercel's disk is read-only except /tmp (and /tmp is temporary)
-DB = "/tmp/neopdf.db" if os.getenv("VERCEL") else os.path.join(BASE, "neopdf.db")
+DB = os.path.join(tempfile.gettempdir(), "neopdf.db")  # always writable (Render, Vercel, local)
 SITE = "https://neopdf-7vgc.onrender.com"
 app = FastAPI(title="Neopdf")
+
+@app.exception_handler(Exception)
+async def crash(request, exc):
+    traceback.print_exc()  # full error appears in Render logs
+    return JSONResponse({"detail": f"Server error: {type(exc).__name__}: {exc}"}, status_code=500)
 tpl = Jinja2Templates(directory=os.path.join(BASE, "templates"))
 
 TOOLS = [
@@ -93,8 +97,11 @@ def sitemap():
 
 @app.get("/api/stats")
 def stats():
-    with db() as c:
-        n, i, o = c.execute("SELECT COUNT(*),COALESCE(SUM(bin),0),COALESCE(SUM(bout),0) FROM runs").fetchone()
+    try:
+        with db() as c:
+            n, i, o = c.execute("SELECT COUNT(*),COALESCE(SUM(bin),0),COALESCE(SUM(bout),0) FROM runs").fetchone()
+    except Exception:
+        n = i = o = 0
     return {"runs": n, "in": i, "out": o}
 
 @app.post("/api/merge")
