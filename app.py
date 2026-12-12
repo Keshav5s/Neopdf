@@ -2,12 +2,13 @@ import base64, html, io, json, os, re, sqlite3, time, zipfile
 import pymupdf
 from PIL import Image, ImageOps
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.templating import Jinja2Templates
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 # Vercel's disk is read-only except /tmp (and /tmp is temporary)
 DB = "/tmp/neopdf.db" if os.getenv("VERCEL") else os.path.join(BASE, "neopdf.db")
+SITE = "https://neopdf-7vgc.onrender.com"
 app = FastAPI(title="Neopdf")
 tpl = Jinja2Templates(directory=os.path.join(BASE, "templates"))
 
@@ -70,8 +71,25 @@ def pages(spec, n):
     return out
 
 @app.get("/", response_class=HTMLResponse)
-def home(request: Request):
+def landing(request: Request):
+    return tpl.TemplateResponse(request, "landing.html", {"tools": TOOLS})
+
+@app.get("/app", response_class=HTMLResponse)
+def tool_app(request: Request):
     return tpl.TemplateResponse(request, "index.html", {"tools": TOOLS})
+
+@app.api_route("/health", methods=["GET", "HEAD"])
+def health():
+    return {"status": "ok"}
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots():
+    return f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n"
+
+@app.get("/sitemap.xml")
+def sitemap():
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}/</loc></url></urlset>'
+    return Response(xml, media_type="application/xml")
 
 @app.get("/api/stats")
 def stats():
