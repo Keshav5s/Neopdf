@@ -110,16 +110,3 @@ async function stats(){try{const s=await(await fetch('/api/stats')).json();$('#s
 stats();
 {const h=location.hash.slice(1);if(TOOLS.some(t=>t.id==h))pick(h)}
 </script></body></html>
-File too large for the server limit':'Something went wrong ('+r.status+')'))}
-  const b=await r.blob(),name=/filename="(.+?)"/.exec(r.headers.get('content-disposition'))[1];
-  show(b,name,+r.headers.get('x-in'),+r.headers.get('x-out'),r.headers.get('x-hits'))}catch(e){toast(e.message)}
- $('#go').textContent='Run';$('#go').disabled=false;stats()};
-function show(b,name,a,o,h){const url=URL.createObjectURL(b),pdf=name.endsWith('.pdf');last=new File([b],name,{type:b.type});
- $('#res').hidden=false;$('#rinfo').innerHTML=`<b>${name}</b><br>${fmt(a)} → ${fmt(o)}${a>o?` · <em>saved ${Math.round(100-o/a*100)}%</em>`:''}${h!=null?` · ${h} items hidden`:''}`;
- $('#dl').href=url;$('#dl').download=name;$('#pv').hidden=!pdf;$('#pv').href=url;
- $('#next').innerHTML=pdf?'Continue with: '+TOOLS.filter(t=>t.acc=='.pdf'&&t.id!=T.id).map(t=>`<button class="chip" onclick="chain('${t.id}')">${t.icon} ${t.name}</button>`).join(''):'';
- $('#res').scrollIntoView({behavior:'smooth'})}
-function chain(id){const f=last;pick(id);add([f])}
-async function stats(){try{const s=await(await fetch('/api/stats')).json();$('#stats').textContent=`${s.runs} jobs done · ${fmt(s.in)} in → ${fmt(s.out)} out`}catch(e){}}
-stats();
-</script></body></html>
